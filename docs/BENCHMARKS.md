@@ -1,4 +1,4 @@
-# 📊 PAWN Engine (Phase 1) — Verified Benchmarks & Technical Methodology (RTX 4060 8 GB, Windows 11)
+# PAWN Engine (Phase 1) — Verified Benchmarks & Technical Methodology (RTX 4060 8 GB, Windows 11)
 
 All benchmarks in this repository were measured live on real consumer hardware — **zero synthetic extrapolation**.
 

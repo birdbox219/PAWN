@@ -1,4 +1,4 @@
-# ♟️ PAWN — Low-VRAM Agentic Workflow & Smart Model Router
+# PAWN — Low-VRAM Agentic Workflow & Smart Model Router
 
 > **Let fast local *Pawns* handle the repetitive work on your 8 GB GPU — save expensive frontier cloud models for the complex thinking.**
 
@@ -8,14 +8,14 @@
 
 ---
 
-## 🧩 System Architecture (Full Vision)
+## System Architecture (Full Vision)
 
 ```mermaid
 flowchart LR
     H["Any Agentic Harness<br/>(OpenCode, Cline, Roo Code, Cursor, Continue, Open WebUI)"]
-    R["♟️ PAWN Smart Router Proxy<br/>(Phase 2 — Planned)<br/>Lightweight router models (e.g. JAV) + configurable rules"]
-    L["⚡ PAWN Local Engine (Phase 1 — LIVE NOW)<br/>Patched CUDA + TurboQuant llama.cpp<br/>8 GB VRAM | 65–172 tok/s | 128K–384K ctx | $0/token"]
-    F["👑 Frontier Cloud Models<br/>(Claude / GPT / Gemini)<br/>Complex architecture & deep reasoning only"]
+    R["PAWN Smart Router Proxy<br/>(Phase 2 — Planned)<br/>Lightweight router models (e.g. JAV) + configurable rules"]
+    L["PAWN Local Engine (Phase 1 — Live)<br/>Patched CUDA + TurboQuant llama.cpp<br/>8 GB VRAM | 65–172 tok/s | 128K–384K ctx | $0/token"]
+    F["Frontier Cloud Models<br/>(Claude / GPT / Gemini)<br/>Complex architecture & deep reasoning only"]
 
     H -->|"Standard OpenAI API (zero workflow disruption)"| R
     R -->|"Small edits, diffs, boilerplate, summaries, tool glue"| L
@@ -25,11 +25,11 @@ flowchart LR
 
 ---
 
-## 🗺️ Project Roadmap
+## Project Roadmap
 
 PAWN is being built layer-by-layer so every milestone is immediately usable on its own:
 
-- ### ✅ Phase 1 — PAWN Local Low-VRAM Inference Engine *(Released & Live Now!)*
+- ### [Done] Phase 1 — PAWN Local Low-VRAM Inference Engine *(Released & Live)*
   Before a local router can take real agentic load off frontier models, **an 8 GB GPU has to actually handle long agent contexts (64K–384K) fast and without crashing into Windows WDDM spillover**. Phase 1 solves this completely:
   - Custom **13-line `fattn.cu` low-VRAM patch** (`GGML_CUDA_FA_NO_F16_DEQUANT=1`) saving **~911 MiB VRAM at 256K**
   - **Dual-engine CUDA architecture:** Mainline CUDA (`64K–128K`, DFlash, Sparse MoE) + TurboQuant CUDA (`256K–384K` `turbo3`/`turbo2` KV)
@@ -37,20 +37,20 @@ PAWN is being built layer-by-layer so every milestone is immediately usable on i
   - **Live Auto-WDDM-Guard** with surgical FFN-only CPU offloading + dynamic `--cpu-moe` / `--moe-cache-mib` for 35B Sparse MoEs
   - Model-agnostic universal launcher ([`start-llm.ps1`](start-llm.ps1)) with pure-.NET `<10 ms` GGUF auto-inspection & drag-and-drop presets
 
-- ### 🚧 Phase 2 — PAWN Smart Router Proxy *(Planned — Next Milestone)*
+- ### [Planned] Phase 2 — PAWN Smart Router Proxy *(Next Milestone)*
   A transparent, drop-in OpenAI-compatible proxy layer sitting between your agent harness and both your local PAWN engine and frontier APIs:
   - **Task-complexity routing** powered by lightweight routing/classifier models (such as **JAV / Javelin**-class routers and small specialized classifiers) combined with user-configurable rules
   - **Requirement-aware routing signals:** prompt/context size, tool-call complexity, edit vs. planning intent, file count, and latency/cost budgets
   - **Zero-disruption drop-in:** point any harness's base URL to PAWN once and keep using your tools normally
 
-- ### 📋 Phase 3 — Agentic Harness Ecosystem & Efficiency Telemetry *(Planned)*
+- ### [Planned] Phase 3 — Agentic Harness Ecosystem & Efficiency Telemetry
   - **Automatic escalation fallback:** if a local Pawn model hits low confidence, tool-schema errors, or repeated retries, seamlessly escalate the turn to the frontier model
   - **Token & cost savings telemetry:** live local-vs-frontier offload ratio, tokens saved, and estimated API cost reduction
   - **One-click harness presets** for OpenCode, Cline, Roo Code, Continue, and Open WebUI
 
 ---
 
-## 🏆 Phase 1 Headline Benchmarks (RTX 4060 Laptop 8 GB, Windows 11)
+## Phase 1 Headline Benchmarks (RTX 4060 Laptop 8 GB, Windows 11)
 
 *Measured live on a real **8 GB RTX 4060 Laptop** running a 9B hybrid model (`Q4_K_M`, 5.48 GiB) while Windows DWM, browser, IDE, and NVIDIA Overlay hold ~800–1,050 MiB VRAM (~7.0 GB usable):*
 
@@ -64,7 +64,7 @@ PAWN is being built layer-by-layer so every milestone is immediately usable on i
 
 ---
 
-## ⚔️ Why PAWN Engine vs. LM Studio on 8 GB VRAM (Honest Comparison)
+## Why PAWN Engine vs. LM Studio on 8 GB VRAM (Honest Comparison)
 
 LM Studio is a great desktop GUI for beginners, but **8 GB VRAM on Windows 11 is a razor-thin cliff**: crossing even `100 MiB` over free VRAM triggers **Windows WDDM Shared GPU Memory spillover** over PCIe, collapsing generation from `~65 tok/s` down to `12–17 tok/s` — making local models unusable inside real agent loops.
 
@@ -84,7 +84,7 @@ LM Studio is a great desktop GUI for beginners, but **8 GB VRAM on Windows 11 is
 
 ---
 
-## 🚀 Quick Start — Phase 1 Engine (Windows 10/11)
+## Quick Start — Phase 1 Engine (Windows 10/11)
 
 ### Option 1: Prebuilt Binaries — RTX 40-Series (`sm_89`, e.g. RTX 4060 / 4070)
 > **Compatibility note:** The `v1.0.0` prebuilt release zips target **RTX 40-series Ada Lovelace (`sm_89`) + AVX-VNNI CPUs** (Intel 12th–14th gen, AMD Ryzen 7000/8000/9000). On an **RTX 20 / 30 / 50** GPU or older CPU? Run the 1-click builder in [Option 2](#option-2-build-for-any-nvidia-gpu-rtx-20--30--40--50-series).
@@ -146,7 +146,7 @@ Prerequisites: Visual Studio 2022 (`Desktop development with C++`), NVIDIA CUDA 
 
 ---
 
-## 📋 Profile Reference (`-Profile`)
+## Profile Reference (`-Profile`)
 
 | Profile | Engine | Context | KV Quant | Speculative Stack | Best Use Case |
 |---|---|---:|---|---|---|
@@ -166,7 +166,7 @@ Prerequisites: Visual Studio 2022 (`Desktop development with C++`), NVIDIA CUDA 
 
 ---
 
-## 🔬 Inside the 13-Line Low-VRAM `fattn.cu` Patch
+## Inside the 13-Line Low-VRAM `fattn.cu` Patch
 
 In stock `llama.cpp` (`ggml/src/ggml-cuda/fattn.cu`), prefill batches (`Q->ne[1] > 2`) on Turing/Ampere/Ada/Blackwell GPUs route to `MMA_F16`, forcing `need_f16_K = true` and `need_f16_V = true`. At **256K context**, CUDA allocates **~1,024 MiB of F16 scratch VRAM** purely to dequantize your quantized KV cache!
 
@@ -174,7 +174,7 @@ Our opt-in patch ([`patches/llama-cpp-fa-no-f16-dequant.patch`](patches/llama-cp
 
 ---
 
-## 🧠 Recommended Local "Pawn" Models for 8 GB VRAM (+ 16–32 GB RAM)
+## Recommended Local "Pawn" Models for 8 GB VRAM (+ 16–32 GB RAM)
 
 | Role in PAWN Workflow | Model (GGUF) | Quant / Size | Profile | Expected Speed (RTX 4060 8 GB) | Strengths |
 |---|---|---|---|---|---|
@@ -185,7 +185,7 @@ Our opt-in patch ([`patches/llama-cpp-fa-no-f16-dequant.patch`](patches/llama-cp
 
 ---
 
-## 💡 Windows 11 Tips
+## Windows 11 Tips
 1. **Use LF (`\n`) line endings in your coding agent/editor:** `ngram-mod` matches exact token hashes; CRLF (`\r\n`) mismatches can lower n-gram hit rates on Windows.
 2. **Prefer `q8_0` over `f8_e4m3` KV on Ada (`sm_89`):** 8–10× lower perplexity drift at virtually identical VRAM and speed.
 3. **Skip `--cache-reuse` on hybrid SSM models (Qwen3.5 / Qwen3.6):** Gated-DeltaNet recurrent states do not support KV shifting.
@@ -193,7 +193,7 @@ Our opt-in patch ([`patches/llama-cpp-fa-no-f16-dequant.patch`](patches/llama-cp
 
 ---
 
-## 🙏 Credits & License
+## Credits & License
 Released under the **MIT License** — see [`LICENSE`](LICENSE). Built on top of:
 - [ggml-org/llama.cpp](https://github.com/ggml-org/llama.cpp)
 - [AtomicBot-ai/atomic-llama-cpp-turboquant](https://github.com/AtomicBot-ai/atomic-llama-cpp-turboquant)
