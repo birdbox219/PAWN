@@ -1,0 +1,22 @@
+# Model weights & projectors (never commit multi-GB GGUFs)
+models/
+*.gguf
+*.bin
+
+# Compiled build trees & release archives (publish binaries via GitHub Releases)
+build-cuda/
+build-turboquant/
+build-vulkan/
+llama.cpp/
+turboquant-src/
+*.zip
+*.7z
+*.rar
+*.exe
+*.dll
+
+# Logs & temporary files
+*.log
+*.tmp
+.DS_Store
+Thumbs.db

@@ -1,0 +1,24 @@
+diff --git a/ggml/src/ggml-cuda/fattn.cu b/ggml/src/ggml-cuda/fattn.cu
+index 6f0cd24..a802afd 100644
+--- a/ggml/src/ggml-cuda/fattn.cu
++++ b/ggml/src/ggml-cuda/fattn.cu
+@@ -3117,6 +3117,19 @@ static best_fattn_kernel ggml_cuda_get_best_fattn_kernel(const int device, const
+     const bool can_use_vector_kernel = Q->ne[0] <= 256 && Q->ne[0] % 64 == 0 && Q->ne[0] != 192 && K->ne[1] % FATTN_KQ_STRIDE == 0;
+ #endif
+ 
++    // Opt-in low-VRAM path for tight GPUs + long quantized/turbo contexts (e.g. 256K on 8 GB VRAM):
++    // Avoids pre-allocating a full-context F16 K/V dequantization scratch buffer (~1 GiB at 256K)
++    // during prefill while keeping fused turbo MMA active for decode (Q->ne[1] <= 4).
++    static const bool fa_no_f16_dequant = []() {
++        const char * env = std::getenv("GGML_CUDA_FA_NO_F16_DEQUANT");
++        return env != nullptr && env[0] != '\0' && std::strcmp(env, "0") != 0;
++    }();
++    if (fa_no_f16_dequant && can_use_vector_kernel &&
++            (K->type != GGML_TYPE_F16 || V->type != GGML_TYPE_F16) &&
++            K->type != GGML_TYPE_F32 && V->type != GGML_TYPE_F32) {
++        return BEST_FATTN_KERNEL_VEC;
++    }
++
+ #ifdef GGML_USE_HIP
+     // Prefer inline-dequant VEC for small quantized-KV batches. D=512 is limited
+     // to the decode-only q8_0 K instances above; larger batches use TILE/MMA.

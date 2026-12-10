@@ -1,0 +1,24 @@
+diff --git a/ggml/src/ggml-cuda/fattn.cu b/ggml/src/ggml-cuda/fattn.cu
+index cf44ab4f5..6fb8e32e5 100644
+--- a/ggml/src/ggml-cuda/fattn.cu
++++ b/ggml/src/ggml-cuda/fattn.cu
+@@ -690,6 +690,19 @@ static best_fattn_kernel ggml_cuda_get_best_fattn_kernel(const int device, const
+     // 192 satisfies % 64 == 0 but has no vec instance (DKQ != DV); force it onto the MMA path.
+     const bool can_use_vector_kernel = Q->ne[0] <= 256 && Q->ne[0] % 64 == 0 && Q->ne[0] != 192 && K->ne[1] % FATTN_KQ_STRIDE == 0;
+ 
++    // Opt-in low-VRAM path for tight GPUs + long quantized contexts (e.g. 256K on 8 GB VRAM):
++    // Avoids pre-allocating a full-context F16 K/V dequantization scratch buffer (~1 GiB at 256K)
++    // by routing directly to the compiled native quantized vector FlashAttention kernel.
++    static const bool fa_no_f16_dequant = []() {
++        const char * env = std::getenv("GGML_CUDA_FA_NO_F16_DEQUANT");
++        return env != nullptr && env[0] != '\0' && std::strcmp(env, "0") != 0;
++    }();
++    if (fa_no_f16_dequant && can_use_vector_kernel &&
++            (K->type != GGML_TYPE_F16 || V->type != GGML_TYPE_F16) &&
++            ggml_cuda_get_fattn_vec_case(Q->ne[0], K->type, V->type) != nullptr) {
++        return BEST_FATTN_KERNEL_VEC;
++    }
++
+     // If Turing tensor cores are available, use them:
+     if (turing_mma_available(cc)) {
+         if (can_use_vector_kernel) {
